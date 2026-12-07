@@ -11,6 +11,55 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>ذكرني</h1>
+<div class="app" id="app">
+
+  <aside class="list-pane">
+    <header class="bar">
+      <h1 class="logo">ذكرني</h1>
+      <button id="btnAlarms" class="icon-btn" aria-label="المنبهات">
+        <svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>
+      </button>
+    </header>
+    <label class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="search" type="search" placeholder="دوّر في ملاحظاتك">
+    </label>
+    <ul id="list" class="list"></ul>
+    <button id="btnNew" class="fab" aria-label="ملاحظة جديدة">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </aside>
+
+  <main class="note-pane">
+    <header class="bar">
+      <button id="btnBack" class="icon-btn back" aria-label="رجوع">
+        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <div class="tools">
+        <button id="btnCheck" class="icon-btn" aria-label="قائمة مهام">
+          <svg viewBox="0 0 24 24"><path d="M4 7l2 2 3-3M4 16l2 2 3-3M12 8h8M12 17h8"/></svg>
+        </button>
+        <button id="btnCam" class="icon-btn cam-black" aria-label="صوّر">
+          <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        </button>
+        <button id="btnOcr" class="icon-btn cam-sky" aria-label="اقرا الكلام من صورة">
+          <svg viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><path d="M8 10h8M12 10v6"/></svg>
+        </button>
+        <button id="btnAlarm" class="icon-btn" aria-label="منبه">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M5 4L3 6M19 4l2 2"/></svg>
+        </button>
+        <button id="btnPin" class="icon-btn" aria-label="ثبّت">
+          <svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>
+        </button>
+        <button id="btnDelete" class="icon-btn" aria-label="احذف">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="editor" class="editor" contenteditable="true" spellcheck="false"></div>
+    <div id="empty" class="empty">اختر ملاحظة أو سوّ وحدة جديدة</div>
+  </main>
+
+</div>
 </body>
 </html>
