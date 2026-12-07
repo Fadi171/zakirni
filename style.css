@@ -191,6 +191,15 @@ svg {
   text-overflow: ellipsis;
 }
 
+
+.icon-btn.on {
+  background: var(--sky);
+  color: var(--black);
+}
+
+.note-item.pinned {
+  border-inline-start: 4px solid var(--sky);
+}
 .ni-sub {
   display: flex;
   gap: 8px;
