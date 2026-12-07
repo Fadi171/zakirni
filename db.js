@@ -2,7 +2,7 @@ const DB = (() => {
   const NAME = 'zakirni';
   const VERSION = 1;
   const STORE = 'notes';
-  let dbPromise;
+  let dbPromise; let dbRef = null;
 
   function open() {
     if (!dbPromise) {
@@ -15,7 +15,7 @@ const DB = (() => {
             store.createIndex('updated', 'updated');
           }
         };
-        req.onsuccess = () => resolve(req.result);
+        req.onsuccess = () => { dbRef = { dbRef = { dbRef = req.result; resolve(dbRef); };
         req.onerror = () => reject(req.error);
       });
     }
@@ -23,7 +23,7 @@ const DB = (() => {
   }
 
   async function run(mode, fn) {
-    const db = await open();
+     const db = dbRef || await open();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE, mode);
       const req = fn(tx.objectStore(STORE));
