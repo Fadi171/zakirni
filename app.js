@@ -141,7 +141,7 @@ editor.addEventListener('input', () => {
   current.html = editor.innerHTML;
   current.updated = Date.now();
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(save, 400);
+  save();
   render();
 });
 
