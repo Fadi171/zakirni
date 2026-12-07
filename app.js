@@ -55,7 +55,7 @@ function render() {
   for (const n of shown) {
     const { title, preview } = info(n);
     const li = document.createElement('li');
-    li.className = 'note-item' + (current && n.id === current.id ? ' active' : '');
+    li.className = 'note-item' + (current && n.id === current.id ? ' active' : '') + (n.pinned ? ' pinned' : '');
     li.dataset.id = n.id;
 
     const t = document.createElement('div');
@@ -90,7 +90,7 @@ function caretToStart() {
   sel.addRange(r);
 }
 
-function open(note) {
+function open(note) { $('#btnPin').classList.toggle('on', !!note.pinned);
   current = note;
   editor.innerHTML = note.html || '<div><br></div>';
   app.classList.remove('no-note');
@@ -172,3 +172,22 @@ async function start() {
 }
 
 start();
+
+
+$('#btnPin').addEventListener('click', () => {
+  if (!current) return;
+  current.pinned = !current.pinned;
+  $('#btnPin').classList.toggle('on', current.pinned);
+  if (!isEmpty(current)) DB.put(current);
+  render();
+});
+
+$('#btnDelete').addEventListener('click', () => {
+  if (!current) return;
+  if (!isEmpty(current) && !confirm('أكيد تبي تحذف الملاحظة؟')) return;
+  const id = current.id;
+  notes = notes.filter(n => n.id !== id);
+  DB.del(id);
+  current = null;
+  close();
+});
