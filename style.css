@@ -170,3 +170,60 @@ svg {
   .app.show-note .list-pane { display: flex; }
   .back { display: none; }
 }
+
+
+.note-item {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.note-item.active { outline: 2px solid var(--sky); }
+
+.ni-title {
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ni-sub {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+  margin-top: 2px;
+  min-width: 0;
+}
+
+.ni-sub span:last-child {
+  min-width: 0;
+  opacity: 0.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.list-empty {
+  text-align: center;
+  padding: 40px 0;
+  opacity: 0.6;
+}
+
+.editor > :first-child {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+.editor img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin: 8px 0;
+}
