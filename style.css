@@ -347,3 +347,58 @@ svg {
   border-radius: 999px;
   font-weight: 700;
 }
+
+
+.ocr-box {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--black);
+}
+
+.ocr-box[hidden] { display: none; }
+
+.ocr-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--white);
+  border-radius: 18px;
+  padding: 22px;
+  text-align: center;
+}
+
+.ocr-card p {
+  margin-bottom: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ocr-bar {
+  height: 8px;
+  background: var(--beige);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.ocr-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--sky);
+  transition: width 0.2s;
+}
+
+.ocr-btns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.ocr-btns[hidden] { display: none; }
+
+.pill.sky { background: var(--sky); }
+.ocr-btns .pill:not(.sky) { background: var(--beige); }
