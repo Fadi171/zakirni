@@ -286,3 +286,64 @@ svg {
   text-decoration: line-through;
   opacity: 0.5;
 }
+
+
+.camera {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--black);
+  display: flex;
+  flex-direction: column;
+}
+
+.camera[hidden] { display: none; }
+
+.camera video {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+}
+
+.cam-msg {
+  position: absolute;
+  inset: 0 0 120px 0;
+  display: grid;
+  place-content: center;
+  gap: 16px;
+  padding: 20px;
+  text-align: center;
+  color: var(--white);
+}
+
+.cam-msg[hidden] { display: none; }
+
+.cam-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px calc(env(safe-area-inset-bottom) + 20px);
+  color: var(--white);
+}
+
+.cam-space { width: 44px; }
+
+.shutter {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 4px solid var(--black);
+  box-shadow: 0 0 0 3px var(--white);
+}
+
+.camera.ocr .shutter { background: var(--sky); }
+
+.pill {
+  background: var(--white);
+  color: var(--black);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 700;
+}
