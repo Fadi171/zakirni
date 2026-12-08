@@ -191,3 +191,64 @@ $('#btnDelete').addEventListener('click', () => {
   current = null;
   close();
 });
+
+
+let lastRange = null;
+
+document.addEventListener('selectionchange', () => {
+  const sel = getSelection();
+  if (sel.rangeCount && editor.contains(sel.anchorNode)) {
+    lastRange = sel.getRangeAt(0).cloneRange();
+  }
+});
+
+function restoreCaret() {
+  editor.focus();
+  if (lastRange && editor.contains(lastRange.startContainer)) {
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(lastRange);
+  }
+}
+
+function caretEl() {
+  const n = getSelection().anchorNode;
+  return n && (n.nodeType === 1 ? n : n.parentElement);
+}
+
+$('#btnCheck').addEventListener('mousedown', e => e.preventDefault());
+
+$('#btnCheck').addEventListener('click', () => {
+  if (!current) return;
+  restoreCaret();
+  const before = caretEl();
+  const wasList = before && before.closest('#editor ul');
+  document.execCommand('insertUnorderedList');
+  if (!wasList) {
+    const el = caretEl();
+    const ul = el && el.closest('#editor ul');
+    if (ul) ul.classList.add('checklist');
+  }
+  editor.dispatchEvent(new Event('input'));
+});
+
+editor.addEventListener('click', e => {
+  const li = e.target.closest('.checklist > li');
+  if (!li) return;
+  const r = li.getBoundingClientRect();
+  if (e.clientX < r.right - 34) return;
+  li.classList.toggle('done');
+  const range = document.createRange();
+  range.selectNodeContents(li);
+  range.collapse(false);
+  const sel = getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  editor.dispatchEvent(new Event('input'));
+});
+
+editor.addEventListener('input', () => {
+  editor.querySelectorAll('.checklist li.done').forEach(li => {
+    if (!li.textContent.trim()) li.classList.remove('done');
+  });
+}, true);
