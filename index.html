@@ -10,6 +10,21 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
+  <div id="camera" class="camera" hidden>
+  <video id="camVideo" playsinline muted autoplay></video>
+  <div id="camMsg" class="cam-msg" hidden>
+    <p>الكاميرا ما اشتغلت</p>
+    <button id="camFallback" class="pill">افتح كاميرا الجوال</button>
+  </div>
+  <div class="cam-bar">
+    <button id="camClose" class="icon-btn" aria-label="سكّر">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <button id="camShot" class="shutter" aria-label="صوّر"></button>
+    <span class="cam-space"></span>
+  </div>
+</div>
+<input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
 <script src="db.js" defer></script>
 <script src="app.js" defer></script>  
 <body>
