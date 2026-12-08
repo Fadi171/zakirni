@@ -334,11 +334,33 @@ function gotPhoto(canvas) {
   else insertImage(canvas);
 }
 
+function cropToGuide() {
+  const vw = camVideo.videoWidth;
+  const vh = camVideo.videoHeight;
+  const vr = camVideo.getBoundingClientRect();
+  const gr = $('#camGuide').getBoundingClientRect();
+  const scale = Math.max(vr.width / vw, vr.height / vh);
+  const ox = vr.left + (vr.width - vw * scale) / 2;
+  const oy = vr.top + (vr.height - vh * scale) / 2;
+  const sx = Math.max(0, (gr.left - ox) / scale);
+  const sy = Math.max(0, (gr.top - oy) / scale);
+  const sw = Math.min(vw - sx, gr.width / scale);
+  const sh = Math.min(vh - sy, gr.height / scale);
+  const k = Math.min(2, 2000 / Math.max(sw, sh));
+  const c = document.createElement('canvas');
+  c.width = Math.round(sw * k);
+  c.height = Math.round(sh * k);
+  c.getContext('2d').drawImage(camVideo, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+
 $('#camShot').addEventListener('click', () => {
   if (!camVideo.videoWidth) return;
-  const full = shrink(camVideo, camVideo.videoWidth, camVideo.videoHeight, 2000);
+  const shot = camMode === 'ocr'
+    ? cropToGuide()
+    : shrink(camVideo, camVideo.videoWidth, camVideo.videoHeight, 2000);
   closeCamera();
-  gotPhoto(full);
+  gotPhoto(shot);
 });
 
 $('#camClose').addEventListener('click', closeCamera);
