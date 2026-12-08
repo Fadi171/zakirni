@@ -115,12 +115,19 @@ function ocrClean(data) {
         let letters = 0;
         let lineScore = 0;
         const words = [];
+        const all = line.words.map(wd => wd.text).join(' ');
+        const arabic = (all.match(/[\u0600-\u06FF]/g) || []).length;
+        const latin = (all.match(/[A-Za-z]/g) || []).length;
         for (const wd of line.words) {
           const t = wd.text.replace(/[\u200e\u200f]/g, '').trim();
           const n = (t.match(/[\p{L}\p{N}]/gu) || []).length;
           if (!n) continue;
-          if (n === 1 && wd.confidence < 90) continue;
+          if (n === 1 && (!/^[\p{N}و]$/u.test(t) || wd.confidence < 90)) continue;
           if (wd.confidence < 50) continue;
+          const isLatin = /[A-Za-z]/.test(t);
+          const isArabic = /[\u0600-\u06FF]/.test(t);
+          if (arabic >= latin && isLatin && wd.confidence < 90) continue;
+          if (latin > arabic && isArabic && wd.confidence < 90) continue;
           words.push(t);
           letters += n;
           lineScore += n * wd.confidence / 100;
