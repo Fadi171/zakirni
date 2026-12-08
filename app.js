@@ -252,3 +252,112 @@ editor.addEventListener('input', () => {
     if (!li.textContent.trim()) li.classList.remove('done');
   });
 }, true);
+
+
+const camera = $('#camera');
+const camVideo = $('#camVideo');
+const camMsg = $('#camMsg');
+const fileCam = $('#fileCam');
+let camStream = null;
+let camMode = 'photo';
+
+function openCamera(mode) {
+  if (!current) return;
+  camMode = mode;
+  camera.classList.toggle('ocr', mode === 'ocr');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    fileCam.click();
+    return;
+  }
+  camera.hidden = false;
+  camMsg.hidden = true;
+  navigator.mediaDevices.getUserMedia({
+    video: {
+      facingMode: { ideal: 'environment' },
+      width: { ideal: 1920 },
+      height: { ideal: 1080 }
+    },
+    audio: false
+  }).then(stream => {
+    if (camera.hidden) {
+      stream.getTracks().forEach(t => t.stop());
+      return;
+    }
+    camStream = stream;
+    camVideo.srcObject = stream;
+    return camVideo.play();
+  }).catch(() => {
+    camMsg.hidden = false;
+  });
+}
+
+function closeCamera() {
+  camera.hidden = true;
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null;
+  camVideo.srcObject = null;
+}
+
+function shrink(source, w, h, max) {
+  const scale = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * scale);
+  c.height = Math.round(h * scale);
+  c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+  return c;
+}
+
+function caretForInsert() {
+  if (lastRange && editor.contains(lastRange.startContainer)) {
+    restoreCaret();
+    return;
+  }
+  editor.focus();
+  const r = document.createRange();
+  r.selectNodeContents(editor);
+  r.collapse(false);
+  const sel = getSelection();
+  sel.removeAllRanges();
+  sel.addRange(r);
+}
+
+function insertImage(canvas) {
+  const small = shrink(canvas, canvas.width, canvas.height, 1280);
+  const url = small.toDataURL('image/jpeg', 0.8);
+  caretForInsert();
+  document.execCommand('insertHTML', false, '<img src="' + url + '"><div><br></div>');
+  editor.dispatchEvent(new Event('input'));
+}
+
+function gotPhoto(canvas) {
+  if (camMode === 'ocr' && window.runOcr) runOcr(canvas);
+  else insertImage(canvas);
+}
+
+$('#camShot').addEventListener('click', () => {
+  if (!camVideo.videoWidth) return;
+  const full = shrink(camVideo, camVideo.videoWidth, camVideo.videoHeight, 2000);
+  closeCamera();
+  gotPhoto(full);
+});
+
+$('#camClose').addEventListener('click', closeCamera);
+$('#camFallback').addEventListener('click', () => fileCam.click());
+
+fileCam.addEventListener('change', () => {
+  const f = fileCam.files[0];
+  fileCam.value = '';
+  if (!f) return;
+  closeCamera();
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    const full = shrink(img, img.naturalWidth, img.naturalHeight, 2000);
+    URL.revokeObjectURL(url);
+    gotPhoto(full);
+  };
+  img.src = url;
+});
+
+$('#btnCam').addEventListener('mousedown', e => e.preventDefault());
+$('#btnCam').addEventListener('click', () => openCamera('photo'));
