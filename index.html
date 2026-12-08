@@ -24,9 +24,21 @@
     <span class="cam-space"></span>
   </div>
 </div>
+  <div id="ocrBox" class="ocr-box" hidden>
+  <div class="ocr-card">
+    <p id="ocrText">أقرا الكلام...</p>
+    <div class="ocr-bar"><span id="ocrFill"></span></div>
+    <div id="ocrBtns" class="ocr-btns" hidden>
+      <button id="ocrRetry" class="pill sky">جرّب مرة ثانية</button>
+      <button id="ocrCancel" class="pill">سكّر</button>
+    </div>
+  </div>
+</div>
 <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
 <script src="db.js" defer></script>
-<script src="app.js" defer></script>  
+<script src="tesseract/tesseract.min.js" defer></script>
+<script src="app.js" defer></script>
+<script src="ocr.js" defer></script>  
 <body>
 <div class="app" id="app">
 
