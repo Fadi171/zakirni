@@ -112,22 +112,53 @@ function ocrClean(data) {
   for (const block of data.blocks || []) {
     for (const para of block.paragraphs) {
       for (const line of para.lines) {
-        const words = line.words.filter(wd => {
-          const t = wd.text.trim();
-          const letters = (t.match(/[\p{L}\p{N}]/gu) || []).length;
-          if (!letters) return false;
-          if (wd.confidence < 55) return false;
-          if (letters === 1 && !/\p{N}/u.test(t) && wd.confidence < 85) return false;
-          return true;
-        }).map(wd => wd.text.replace(/[\u200e\u200f]/g, '').trim());
-        if (words.length) {
+        let letters = 0;
+        let lineScore = 0;
+        const words = [];
+        for (const wd of line.words) {
+          const t = wd.text.replace(/[\u200e\u200f]/g, '').trim();
+          const n = (t.match(/[\p{L}\p{N}]/gu) || []).length;
+          if (!n) continue;
+          if (n === 1 && wd.confidence < 90) continue;
+          if (wd.confidence < 50) continue;
+          words.push(t);
+          letters += n;
+          lineScore += n * wd.confidence / 100;
+        }
+        if (letters >= 3 && words.some(w => w.length >= 2)) {
           lines.push(words.join(' '));
-          score += words.join('').length;
+          score += lineScore;
         }
       }
     }
   }
   return { text: lines.join('\n'), score };
+}
+
+function ocrInsert(lines) {
+  caretForInsert();
+  let node = getSelection().anchorNode;
+  while (node && node.parentNode !== editor) node = node.parentNode;
+  const nodes = lines.map(l => {
+    const div = document.createElement('div');
+    div.dir = 'auto';
+    div.textContent = l;
+    return div;
+  });
+  if (!node || node === editor) {
+    editor.append(...nodes);
+  } else if (!node.textContent.trim() && !(node.querySelector && node.querySelector('img'))) {
+    node.replaceWith(...nodes);
+  } else {
+    node.after(...nodes);
+  }
+  const r = document.createRange();
+  r.selectNodeContents(nodes[nodes.length - 1]);
+  r.collapse(false);
+  const sel = getSelection();
+  sel.removeAllRanges();
+  sel.addRange(r);
+  editor.dispatchEvent(new Event('input'));
 }
 
 async function runOcr(canvas) {
@@ -150,15 +181,7 @@ async function runOcr(canvas) {
       return;
     }
     ocrBox.hidden = true;
-    const html = best.text.split('\n').map(l => {
-      const div = document.createElement('div');
-      div.dir = 'auto';
-      div.textContent = l;
-      return div.outerHTML;
-    }).join('');
-    caretForInsert();
-    document.execCommand('insertHTML', false, html);
-    editor.dispatchEvent(new Event('input'));
+    ocrInsert(best.text.split('\n'));
   } catch (e) {
     if (ocrWorker) {
       try { ocrWorker.terminate(); } catch (_) {}
