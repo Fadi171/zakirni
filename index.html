@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
   <div id="camera" class="camera" hidden>
   <video id="camVideo" playsinline muted autoplay></video>
@@ -35,11 +35,42 @@
     </div>
   </div>
 </div>
+  <div id="alarmSheet" class="sheet" hidden>
+  <div class="sheet-card">
+    <h2>متى أذكّرك؟</h2>
+    <div class="quick">
+      <button class="chip" data-q="1m">بعد دقيقة</button>
+      <button class="chip" data-q="10m">بعد 10 دقايق</button>
+      <button class="chip" data-q="60m">بعد ساعة</button>
+      <button class="chip" data-q="tonight">الليلة 9</button>
+      <button class="chip" data-q="morning">بكرة 8 الصبح</button>
+    </div>
+    <label class="field">
+      <span>اليوم والساعة</span>
+      <input id="alarmAt" type="datetime-local">
+    </label>
+    <div class="seg">
+      <label><input type="radio" name="repeat" value="once" checked><span>مرة وحدة</span></label>
+      <label><input type="radio" name="repeat" value="daily"><span>كل يوم</span></label>
+    </div>
+    <div class="seg">
+      <label><input type="radio" name="sound" value="bell" checked><span>جرس</span></label>
+      <label><input type="radio" name="sound" value="beep"><span>تيت تيت</span></label>
+      <label><input type="radio" name="sound" value="soft"><span>هادي</span></label>
+    </div>
+    <div class="sheet-btns">
+      <button id="alarmSave" class="pill sky">احفظ</button>
+      <button id="alarmOff" class="pill" hidden>شيل المنبه</button>
+      <button id="alarmCancel" class="pill">إلغاء</button>
+    </div>
+  </div>
+</div>
 <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
 <script src="db.js" defer></script>
 <script src="tesseract/tesseract.min.js" defer></script>
-<script src="app.js?v=3" defer></script>
-<script src="ocr.js?v=3" defer></script>  
+<script src="app.js?v=4" defer></script>
+<script src="ocr.js?v=4" defer></script> 
+<script src="alarm.js?v=1" defer></script>
 <body>
 <div class="app" id="app">
 
