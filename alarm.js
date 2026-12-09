@@ -1,5 +1,6 @@
 const alarmSheet = $('#alarmSheet');
 const alarmAt = $('#alarmAt');
+let alarmTimer = null;
 
 function persist(note) {
   if (note && !isEmpty(note)) DB.put(note);
@@ -28,11 +29,15 @@ function alarmLabel(r) {
   return d.toLocaleDateString(loc, { day: 'numeric', month: 'short' }) + ' ' + time;
 }
 
+function onMinute(ms) {
+  return Math.round(ms / 60000) * 60000;
+}
+
 function quickTime(q) {
   const d = new Date();
-  if (q === '1m') return Date.now() + 60 * 1000;
-  if (q === '10m') return Date.now() + 10 * 60 * 1000;
-  if (q === '60m') return Date.now() + 60 * 60 * 1000;
+  if (q === '1m') return onMinute(Date.now() + 60 * 1000);
+  if (q === '10m') return onMinute(Date.now() + 10 * 60 * 1000);
+  if (q === '60m') return onMinute(Date.now() + 60 * 60 * 1000);
   if (q === 'tonight') {
     d.setHours(21, 0, 0, 0);
     if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
@@ -125,10 +130,10 @@ render = function () {
     tag.textContent = alarmLabel(n.reminder);
     li.appendChild(tag);
   });
+  scheduleAlarm();
 };
 
 render();
-
 
 const SOUNDS = {
   bell: { every: 1.6, play: (c, t) => {
@@ -262,6 +267,19 @@ $('#ringSnooze').addEventListener('click', () => {
   finishRing();
 });
 
+function scheduleAlarm() {
+  clearTimeout(alarmTimer);
+  const next = notes
+    .filter(n => n.reminder)
+    .map(n => dueAt(n.reminder))
+    .sort((a, b) => a - b)[0];
+  if (!next) return;
+  const wait = Math.min(Math.max(0, next - Date.now()), 2147483647);
+  alarmTimer = setTimeout(checkAlarms, wait + 50);
+}
+
 setInterval(checkAlarms, 1000);
 document.addEventListener('visibilitychange', checkAlarms);
+window.addEventListener('focus', checkAlarms);
+window.addEventListener('pageshow', checkAlarms);
 setTimeout(checkAlarms, 800);
