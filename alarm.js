@@ -262,6 +262,6 @@ $('#ringSnooze').addEventListener('click', () => {
   finishRing();
 });
 
-setInterval(checkAlarms, 5000);
+setInterval(checkAlarms, 1000);
 document.addEventListener('visibilitychange', checkAlarms);
 setTimeout(checkAlarms, 800);
