@@ -325,3 +325,8 @@ $('#alarmsClose').addEventListener('click', () => { $('#alarmsSheet').hidden = t
 $('#alarmsSheet').addEventListener('click', e => {
   if (e.target.id === 'alarmsSheet') e.target.hidden = true;
 });
+
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
