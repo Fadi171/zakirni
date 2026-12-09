@@ -283,3 +283,45 @@ document.addEventListener('visibilitychange', checkAlarms);
 window.addEventListener('focus', checkAlarms);
 window.addEventListener('pageshow', checkAlarms);
 setTimeout(checkAlarms, 800);
+
+
+const APP_VERSION = '1.0';
+
+function openAlarmsSheet() {
+  const ul = $('#alarmsList');
+  ul.innerHTML = '';
+  const items = notes
+    .filter(n => n.reminder)
+    .sort((a, b) => dueAt(a.reminder) - dueAt(b.reminder));
+  if (!items.length) {
+    const li = document.createElement('li');
+    li.className = 'list-empty';
+    li.textContent = 'ما عندك منبهات';
+    ul.appendChild(li);
+  }
+  for (const n of items) {
+    const li = document.createElement('li');
+    li.className = 'alarm-row';
+    const t = document.createElement('div');
+    t.className = 'ni-title';
+    t.textContent = info(n).title;
+    const tag = document.createElement('div');
+    tag.className = 'ni-alarm';
+    tag.textContent = alarmLabel(n.reminder);
+    li.append(t, tag);
+    li.addEventListener('click', () => {
+      $('#alarmsSheet').hidden = true;
+      if (n !== current) close();
+      open(n);
+    });
+    ul.appendChild(li);
+  }
+  $('#appVersion').textContent = 'ذكرني · النسخة ' + APP_VERSION;
+  $('#alarmsSheet').hidden = false;
+}
+
+$('#btnAlarms').addEventListener('click', openAlarmsSheet);
+$('#alarmsClose').addEventListener('click', () => { $('#alarmsSheet').hidden = true; });
+$('#alarmsSheet').addEventListener('click', e => {
+  if (e.target.id === 'alarmsSheet') e.target.hidden = true;
+});
