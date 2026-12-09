@@ -590,3 +590,27 @@ svg {
 
 .ring-stop { background: var(--sky); color: var(--black); }
 .ring-snooze { background: var(--white); color: var(--black); }
+
+
+.alarms-list {
+  list-style: none;
+  max-height: 50vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alarm-row {
+  background: var(--beige);
+  border-radius: 14px;
+  padding: 12px 14px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.app-version {
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.6;
+}
