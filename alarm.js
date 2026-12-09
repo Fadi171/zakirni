@@ -16,7 +16,7 @@ function toInput(ms) {
 }
 
 function alarmLabel(r) {
-  const d = new Date(r.at);
+  const d = new Date(r.snooze || r.at);
   const loc = 'ar-u-nu-latn';
   const time = d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
   if (r.repeat === 'daily') return 'كل يوم ' + time;
@@ -128,3 +128,140 @@ render = function () {
 };
 
 render();
+
+
+const SOUNDS = {
+  bell: { every: 1.6, play: (c, t) => {
+    tone(c, 880, t, 1.2, 'sine', 0.5, 0.01);
+    tone(c, 1760, t, 0.8, 'sine', 0.2, 0.01);
+    tone(c, 2640, t, 0.5, 'sine', 0.1, 0.01);
+    tone(c, 880, t + 0.4, 1.2, 'sine', 0.4, 0.01);
+  } },
+  beep: { every: 0.8, play: (c, t) => {
+    tone(c, 1000, t, 0.12, 'square', 0.25, 0.005);
+    tone(c, 1000, t + 0.2, 0.12, 'square', 0.25, 0.005);
+  } },
+  soft: { every: 2.2, play: (c, t) => {
+    tone(c, 523.25, t, 1.2, 'sine', 0.3, 0.15);
+    tone(c, 659.25, t + 0.35, 1.2, 'sine', 0.3, 0.15);
+    tone(c, 783.99, t + 0.7, 1.4, 'sine', 0.3, 0.15);
+  } }
+};
+
+let actx = null;
+let ringLoop = null;
+let ringing = null;
+
+function audio() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    actx = new AC();
+  }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+
+function tone(c, freq, start, dur, type, vol, attack) {
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(vol, start + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g);
+  g.connect(c.destination);
+  o.start(start);
+  o.stop(start + dur + 0.05);
+}
+
+function playOnce(name) {
+  const c = audio();
+  const s = SOUNDS[name] || SOUNDS.bell;
+  if (c) s.play(c, c.currentTime + 0.05);
+}
+
+function startSound(name) {
+  stopSound();
+  const s = SOUNDS[name] || SOUNDS.bell;
+  playOnce(name);
+  ringLoop = setInterval(() => playOnce(name), s.every * 1000);
+  if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+}
+
+function stopSound() {
+  clearInterval(ringLoop);
+  ringLoop = null;
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+
+document.addEventListener('pointerdown', audio);
+
+document.querySelectorAll('input[name="sound"]').forEach(el => {
+  el.addEventListener('change', () => playOnce(el.value));
+});
+
+function dueAt(r) {
+  return r.snooze || r.at;
+}
+
+function showRing(n) {
+  ringing = n;
+  const late = Date.now() - dueAt(n.reminder) > 2 * 60 * 1000;
+  const { title, preview } = info(n);
+  $('#ringTitle').textContent = title;
+  $('#ringBody').textContent = preview;
+  $('#ringLate').hidden = !late;
+  $('#ringTime').textContent = new Date(dueAt(n.reminder))
+    .toLocaleTimeString('ar-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
+  $('#ring').hidden = false;
+  if (!late) startSound(n.reminder.sound);
+}
+
+function finishRing() {
+  stopSound();
+  $('#ring').hidden = true;
+  const n = ringing;
+  ringing = null;
+  if (n) {
+    persist(n);
+    if (current === n) syncAlarmBtn();
+    render();
+  }
+  setTimeout(checkAlarms, 300);
+}
+
+function checkAlarms() {
+  if (ringing || document.visibilityState !== 'visible') return;
+  const now = Date.now();
+  const due = notes
+    .filter(n => n.reminder && dueAt(n.reminder) <= now)
+    .sort((a, b) => dueAt(a.reminder) - dueAt(b.reminder))[0];
+  if (due) showRing(due);
+}
+
+$('#ringStop').addEventListener('click', () => {
+  const n = ringing;
+  if (!n) return;
+  const r = n.reminder;
+  delete r.snooze;
+  if (r.repeat === 'daily') {
+    while (r.at <= Date.now()) r.at += 24 * 60 * 60 * 1000;
+  } else {
+    n.reminder = null;
+  }
+  finishRing();
+});
+
+$('#ringSnooze').addEventListener('click', () => {
+  const n = ringing;
+  if (!n) return;
+  n.reminder.snooze = Date.now() + 5 * 60 * 1000;
+  finishRing();
+});
+
+setInterval(checkAlarms, 5000);
+document.addEventListener('visibilitychange', checkAlarms);
+setTimeout(checkAlarms, 800);
