@@ -81,10 +81,34 @@
       <label><input type="radio" name="sound" value="beep"><span>تيت تيت</span></label>
       <label><input type="radio" name="sound" value="soft"><span>هادي</span></label>
     </div>
+        <p class="seg-title">لو الموقع مسكّر</p>
+    <div class="seg">
+      <label><input type="radio" name="out" value="none" checked><span>لا شي</span></label>
+      <label><input type="radio" name="out" value="clock"><span>منبه الساعة</span></label>
+      <label><input type="radio" name="out" value="cal"><span>التقويم</span></label>
+    </div>
     <div class="sheet-btns">
       <button id="alarmSave" class="pill sky">احفظ</button>
       <button id="alarmOff" class="pill" hidden>شيل المنبه</button>
       <button id="alarmCancel" class="pill">إلغاء</button>
+    </div>
+  </div>
+</div>
+  <div id="outSheet" class="sheet" hidden>
+  <div class="sheet-card">
+    <h2>جهّز منبه الساعة</h2>
+    <p class="out-note">تسويها مرة وحدة بس. بعدها كل ما تحفظ تذكير، الموقع يحط منبه في ساعة الجوال، ويدق حتى لو الموقع مسكّر.</p>
+    <ol class="out-steps">
+      <li>افتح تطبيق <b>الاختصارات</b> واضغط <b>+</b></li>
+      <li>سمّ الاختصار <b>ذكرني</b> بالضبط</li>
+      <li>اضغط <b>إضافة إجراء</b> وابحث عن <b>إنشاء منبه</b></li>
+      <li>اضغط على الوقت، واختر <b>مدخل الاختصار</b></li>
+      <li>اكتب في التسمية <b>ذكرني</b> واضغط <b>تم</b></li>
+    </ol>
+    <p class="out-note">منبه الساعة يمدي يتضبط لين 24 ساعة بس. لو التذكير أبعد من كذا أو كل يوم، بيروح للتقويم.</p>
+    <div class="sheet-btns">
+      <button id="outTest" class="pill sky">جرّبه: منبه بعد دقيقتين</button>
+      <button id="outDone" class="pill">جاهز</button>
     </div>
   </div>
 </div>
