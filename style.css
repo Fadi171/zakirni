@@ -614,3 +614,8 @@ svg {
   font-size: 13px;
   opacity: 0.6;
 }
+
+
+.seg-title { margin: 14px 0 6px; font-size: 14px; font-weight: 500; }
+.out-steps { margin: 12px 0; padding-inline-start: 22px; line-height: 1.9; }
+.out-note { font-size: 14px; line-height: 1.7; }
