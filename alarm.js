@@ -330,3 +330,70 @@ $('#alarmsSheet').addEventListener('click', e => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js');
 }
+
+
+const OUT_KEY = 'zakirni-out';
+const READY_KEY = 'zakirni-clock-ready';
+
+function hhmm(ms) {
+  const d = new Date(ms);
+  return pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+function runShortcut(at) {
+  location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('ذكرني') +
+    '&input=text&text=' + encodeURIComponent(hhmm(at));
+}
+
+function addToCalendar(note, r) {
+  if (!navigator.serviceWorker || !navigator.serviceWorker.controller) {
+    alert('حدّث الصفحة مرة وحدة وبعدها جرّب');
+    return;
+  }
+  const { title, preview } = info(note);
+  const q = new URLSearchParams({ t: title, s: r.at, d: preview, r: r.repeat });
+  location.href = 'event.ics?' + q.toString();
+}
+
+function handOff(note) {
+  const r = note.reminder;
+  if (!r || !r.out || r.out === 'none') return;
+  const far = r.at - Date.now() > 24 * 60 * 60 * 1000;
+  if (r.out === 'clock' && r.repeat !== 'daily' && !far) runShortcut(r.at);
+  else addToCalendar(note, r);
+}
+
+const baseSaveAlarm = saveAlarm;
+saveAlarm = function (at) {
+  baseSaveAlarm(at);
+  if (!current || !current.reminder || current.reminder.at !== at) return;
+  const out = radioValue('out') || 'none';
+  current.reminder.out = out;
+  localStorage.setItem(OUT_KEY, out);
+  persist(current);
+  handOff(current);
+};
+
+$('#btnAlarm').addEventListener('click', () => {
+  const r = current && current.reminder;
+  setRadio('out', (r && r.out) || localStorage.getItem(OUT_KEY) || 'none');
+});
+
+document.querySelectorAll('input[name="out"]').forEach(el => {
+  el.addEventListener('change', () => {
+    if (el.value === 'clock' && el.checked && !localStorage.getItem(READY_KEY)) {
+      $('#outSheet').hidden = false;
+    }
+  });
+});
+
+$('#outTest').addEventListener('click', () => runShortcut(Date.now() + 2 * 60 * 1000));
+
+$('#outDone').addEventListener('click', () => {
+  localStorage.setItem(READY_KEY, '1');
+  $('#outSheet').hidden = true;
+});
+
+$('#outSheet').addEventListener('click', e => {
+  if (e.target.id === 'outSheet') e.target.hidden = true;
+});
