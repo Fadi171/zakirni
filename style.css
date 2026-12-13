@@ -625,4 +625,4 @@ svg {
 .list-empty .intro-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; margin: 12px 0; }
 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--black); }
 .dot.sky { background: var(--sky); }
-.intro-none { position: absolute; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 40px); font-size: 15px; }
+.list-empty { display: flex; flex-direction: column; opacity: 1; } .list-empty .intro, .list-empty .intro-row { opacity: 0.6; } .intro-none { order: -1; font-size: 26px; font-weight: 700; color: var(--black); margin-bottom: 60px; }
