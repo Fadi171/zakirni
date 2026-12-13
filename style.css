@@ -619,3 +619,10 @@ svg {
 .seg-title { margin: 14px 0 6px; font-size: 14px; font-weight: 500; }
 .out-steps { margin: 12px 0; padding-inline-start: 22px; line-height: 1.9; }
 .out-note { font-size: 14px; line-height: 1.7; }
+
+
+.list-empty .intro { font-size: 17px; margin-bottom: 20px; }
+.list-empty .intro-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; margin: 12px 0; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--black); }
+.dot.sky { background: var(--sky); }
+.intro-none { position: absolute; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 40px); font-size: 15px; }
