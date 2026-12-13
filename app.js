@@ -383,3 +383,54 @@ fileCam.addEventListener('change', () => {
 
 $('#btnCam').addEventListener('mousedown', e => e.preventDefault());
 $('#btnCam').addEventListener('click', () => openCamera('photo'));
+
+
+const btnSpeak = $('#btnSpeak');
+let speaking = false;
+
+function stopSpeak() {
+  speaking = false;
+  btnSpeak.classList.remove('on');
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+
+function pickVoice(lang) {
+  const voices = speechSynthesis.getVoices();
+  return voices.find(v => v.lang.replace('_', '-').startsWith(lang)) || null;
+}
+
+function speakNote() {
+  if (!window.speechSynthesis) {
+    alert('جهازك ما يدعم القراءة بصوت');
+    return;
+  }
+  if (speaking) {
+    stopSpeak();
+    return;
+  }
+  const lines = plain(editor.innerHTML)
+    .split('\n')
+    .map(s => s.trim())
+    .filter(Boolean);
+  if (!lines.length) return;
+  speechSynthesis.cancel();
+  speaking = true;
+  btnSpeak.classList.add('on');
+  lines.forEach((line, i) => {
+    const u = new SpeechSynthesisUtterance(line);
+    const ar = /[\u0600-\u06FF]/.test(line);
+    u.lang = ar ? 'ar-SA' : 'en-US';
+    const v = pickVoice(ar ? 'ar' : 'en');
+    if (v) u.voice = v;
+    u.rate = 0.9;
+    if (i === lines.length - 1) {
+      u.onend = () => { speaking = false; btnSpeak.classList.remove('on'); };
+    }
+    speechSynthesis.speak(u);
+  });
+}
+
+btnSpeak.addEventListener('mousedown', e => e.preventDefault());
+btnSpeak.addEventListener('click', speakNote);
+$('#btnBack').addEventListener('click', stopSpeak);
+list.addEventListener('click', stopSpeak);
