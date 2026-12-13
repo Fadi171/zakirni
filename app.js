@@ -47,7 +47,7 @@ function render() {
   if (!shown.length) {
     const li = document.createElement('li');
     li.className = 'list-empty';
-    li.textContent = q ? 'ما لقيت شي' : 'ما عندك ملاحظات للحين';
+    if (q) li.textContent = 'ما لقيت شي'; else li.innerHTML = '<p class="intro">صوّر أي شي أو اكتب اللي تبي وأذكرك فيه.</p><p class="intro-row"><i class="dot sky"></i>الكاميرا السماوية تحوّل الصورة لكلام</p><p class="intro-row"><i class="dot"></i>الكاميرا السودا تخليها صورة</p><p class="intro-none">ما عندك ملاحظات للحين</p>';
     list.appendChild(li);
     return;
   }
